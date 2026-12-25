@@ -1,0 +1,716 @@
+#:import dp kivy.metrics.dp
+#:import sp kivy.metrics.sp
+
+# Общие вспомогательные элементы -------------------------------------------------
+
+<LoginScreen>:
+    name: 'login'
+    ScrollView:
+        do_scroll_x: False
+        BoxLayout:
+            orientation: 'vertical'
+            padding: dp(12)
+            spacing: dp(8)
+            size_hint: None, None
+            width: root.width
+            height: dp(820)
+            CardBox:
+                size_hint: None, None
+                width: min(dp(460), root.width - dp(24))
+                pos_hint: {'center_x': 0.5}
+                height: dp(560)
+                Label:
+                    text: 'DSC-VFS'
+                    size_hint_y: None
+                    height: dp(30)
+                    font_size: sp(23)
+                    bold: True
+                    color: 0.11, 0.3, 0.85, 1
+                Label:
+                    text: 'Децентрализованное хранилище'
+                    size_hint_y: None
+                    height: dp(26)
+                    font_size: sp(17)
+                    bold: True
+                    color: 0.06, 0.09, 0.2, 1
+                Label:
+                    text: 'Войдите или создайте аккаунт, чтобы управлять файлами и хранилищами.'
+                    size_hint_y: None
+                    height: dp(40)
+                    text_size: self.width, None
+                    color: 0.4, 0.48, 0.6, 1
+                    font_size: sp(13)
+                Label:
+                    text: 'E-mail'
+                    size_hint_y: None
+                    height: dp(18)
+                    font_size: sp(12)
+                    color: 0.4, 0.48, 0.6, 1
+                    halign: 'left'
+                    text_size: self.width, None
+                InputBox:
+                    id: email_input
+                    hint_text: 'you@example.com'
+                    input_type: 'mail'
+                Label:
+                    text: 'Пароль'
+                    size_hint_y: None
+                    height: dp(18)
+                    font_size: sp(12)
+                    color: 0.4, 0.48, 0.6, 1
+                    halign: 'left'
+                    text_size: self.width, None
+                InputBox:
+                    id: password_input
+                    hint_text: 'Пароль'
+                    password: True
+                    on_text_validate: app.login()
+                Label:
+                    id: msg_label
+                    size_hint_y: None
+                    height: dp(38)
+                    text_size: self.width, None
+                    color: 0.71, 0.14, 0.1, 1
+                    font_size: sp(13)
+                FlatButton:
+                    text: 'Войти'
+                    bg_color: 0.15, 0.39, 0.92, 1
+                    color: 1, 1, 1, 1
+                    on_release: app.login()
+                FlatButton:
+                    text: 'Регистрация'
+                    on_release: app.show_screen('register')
+                FlatButton:
+                    text: 'Забыли пароль?'
+                    bg_color: 0.94, 0.96, 1, 1
+                    on_release: app.forgot_password()
+                Label:
+                    text: app.backend_text
+                    size_hint_y: None
+                    height: dp(20)
+                    font_size: sp(11)
+                    color: 0.5, 0.56, 0.66, 1
+
+<RegisterScreen>:
+    name: 'register'
+    ScrollView:
+        do_scroll_x: False
+        BoxLayout:
+            orientation: 'vertical'
+            padding: dp(12)
+            spacing: dp(8)
+            size_hint: None, None
+            width: root.width
+            height: dp(820)
+            CardBox:
+                size_hint: None, None
+                width: min(dp(460), root.width - dp(24))
+                pos_hint: {'center_x': 0.5}
+                height: dp(560)
+                Label:
+                    text: 'Регистрация'
+                    size_hint_y: None
+                    height: dp(30)
+                    font_size: sp(21)
+                    bold: True
+                    color: 0.06, 0.09, 0.2, 1
+                Label:
+                    text: 'После регистрации на e-mail придёт код подтверждения. Без SMTP код записывается в журнал приложения.'
+                    size_hint_y: None
+                    height: dp(48)
+                    text_size: self.width, None
+                    color: 0.4, 0.48, 0.6, 1
+                    font_size: sp(12)
+                Label:
+                    text: 'E-mail'
+                    size_hint_y: None
+                    height: dp(18)
+                    font_size: sp(12)
+                    color: 0.4, 0.48, 0.6, 1
+                    halign: 'left'
+                    text_size: self.width, None
+                InputBox:
+                    id: email_input
+                    hint_text: 'you@example.com'
+                    input_type: 'mail'
+                Label:
+                    text: 'Пароль'
+                    size_hint_y: None
+                    height: dp(18)
+                    font_size: sp(12)
+                    color: 0.4, 0.48, 0.6, 1
+                    halign: 'left'
+                    text_size: self.width, None
+                InputBox:
+                    id: password_input
+                    hint_text: 'Не менее 6 символов'
+                    password: True
+                Label:
+                    text: 'Повтор пароля'
+                    size_hint_y: None
+                    height: dp(18)
+                    font_size: sp(12)
+                    color: 0.4, 0.48, 0.6, 1
+                    halign: 'left'
+                    text_size: self.width, None
+                InputBox:
+                    id: repeat_input
+                    hint_text: 'Повторите пароль'
+                    password: True
+                    on_text_validate: app.register()
+                Label:
+                    id: msg_label
+                    size_hint_y: None
+                    height: dp(38)
+                    text_size: self.width, None
+                    color: 0.71, 0.14, 0.1, 1
+                    font_size: sp(13)
+                FlatButton:
+                    text: 'Зарегистрироваться'
+                    bg_color: 0.15, 0.39, 0.92, 1
+                    color: 1, 1, 1, 1
+                    on_release: app.register()
+                FlatButton:
+                    text: 'Назад ко входу'
+                    on_release: app.back_to_login()
+
+<VerifyScreen>:
+    name: 'verify'
+    ScrollView:
+        do_scroll_x: False
+        BoxLayout:
+            orientation: 'vertical'
+            padding: dp(12)
+            spacing: dp(8)
+            size_hint: None, None
+            width: root.width
+            height: dp(820)
+            CardBox:
+                size_hint: None, None
+                width: min(dp(460), root.width - dp(24))
+                pos_hint: {'center_x': 0.5}
+                height: dp(560)
+                Label:
+                    text: 'Подтверждение e-mail'
+                    size_hint_y: None
+                    height: dp(30)
+                    font_size: sp(19)
+                    bold: True
+                    color: 0.06, 0.09, 0.2, 1
+                Label:
+                    id: info_label
+                    text: ''
+                    size_hint_y: None
+                    height: dp(64)
+                    text_size: self.width, None
+                    color: 0.4, 0.48, 0.6, 1
+                    font_size: sp(12)
+                Label:
+                    text: 'Код из письма'
+                    size_hint_y: None
+                    height: dp(18)
+                    font_size: sp(12)
+                    color: 0.4, 0.48, 0.6, 1
+                    halign: 'left'
+                    text_size: self.width, None
+                InputBox:
+                    id: code_input
+                    hint_text: '6 цифр'
+                    input_type: 'number'
+                    on_text_validate: app.verify()
+                Label:
+                    id: msg_label
+                    size_hint_y: None
+                    height: dp(38)
+                    text_size: self.width, None
+                    color: 0.71, 0.14, 0.1, 1
+                    font_size: sp(13)
+                FlatButton:
+                    text: 'Подтвердить'
+                    bg_color: 0.15, 0.39, 0.92, 1
+                    color: 1, 1, 1, 1
+                    on_release: app.verify()
+                FlatButton:
+                    text: 'Показать журнал'
+                    bg_color: 0.94, 0.96, 1, 1
+                    on_release: app.show_log_popup()
+                FlatButton:
+                    text: 'Назад ко входу'
+                    on_release: app.back_to_login()
+
+<TwoFactorScreen>:
+    name: 'twofa'
+    ScrollView:
+        do_scroll_x: False
+        BoxLayout:
+            orientation: 'vertical'
+            padding: dp(12)
+            spacing: dp(8)
+            size_hint: None, None
+            width: root.width
+            height: dp(820)
+            CardBox:
+                size_hint: None, None
+                width: min(dp(460), root.width - dp(24))
+                pos_hint: {'center_x': 0.5}
+                height: dp(560)
+                Label:
+                    text: 'Двухфакторный вход'
+                    size_hint_y: None
+                    height: dp(30)
+                    font_size: sp(19)
+                    bold: True
+                    color: 0.06, 0.09, 0.2, 1
+                Label:
+                    id: info_label
+                    text: ''
+                    size_hint_y: None
+                    height: dp(52)
+                    text_size: self.width, None
+                    color: 0.4, 0.48, 0.6, 1
+                    font_size: sp(12)
+                Label:
+                    text: 'Код входа'
+                    size_hint_y: None
+                    height: dp(18)
+                    font_size: sp(12)
+                    color: 0.4, 0.48, 0.6, 1
+                    halign: 'left'
+                    text_size: self.width, None
+                InputBox:
+                    id: code_input
+                    hint_text: '6 цифр'
+                    input_type: 'number'
+                    on_text_validate: app.twofa()
+                Label:
+                    id: msg_label
+                    size_hint_y: None
+                    height: dp(38)
+                    text_size: self.width, None
+                    color: 0.71, 0.14, 0.1, 1
+                    font_size: sp(13)
+                FlatButton:
+                    text: 'Подтвердить'
+                    bg_color: 0.15, 0.39, 0.92, 1
+                    color: 1, 1, 1, 1
+                    on_release: app.twofa()
+                FlatButton:
+                    text: 'Назад ко входу'
+                    on_release: app.back_to_login()
+
+<ForceChangeScreen>:
+    name: 'force_change'
+    ScrollView:
+        do_scroll_x: False
+        BoxLayout:
+            orientation: 'vertical'
+            padding: dp(12)
+            spacing: dp(8)
+            size_hint: None, None
+            width: root.width
+            height: dp(820)
+            CardBox:
+                size_hint: None, None
+                width: min(dp(460), root.width - dp(24))
+                pos_hint: {'center_x': 0.5}
+                height: dp(560)
+                Label:
+                    text: 'Смена пароля'
+                    size_hint_y: None
+                    height: dp(30)
+                    font_size: sp(19)
+                    bold: True
+                    color: 0.06, 0.09, 0.2, 1
+                Label:
+                    text: 'Пароль был восстановлен. Задайте новый пароль, чтобы продолжить.'
+                    size_hint_y: None
+                    height: dp(40)
+                    text_size: self.width, None
+                    color: 0.4, 0.48, 0.6, 1
+                    font_size: sp(12)
+                InputBox:
+                    id: old_input
+                    hint_text: 'Текущий (временный) пароль'
+                    password: True
+                InputBox:
+                    id: new_input
+                    hint_text: 'Новый пароль'
+                    password: True
+                InputBox:
+                    id: repeat_input
+                    hint_text: 'Повтор нового пароля'
+                    password: True
+                    on_text_validate: app.forced_change()
+                Label:
+                    id: msg_label
+                    size_hint_y: None
+                    height: dp(38)
+                    text_size: self.width, None
+                    color: 0.71, 0.14, 0.1, 1
+                    font_size: sp(13)
+                FlatButton:
+                    text: 'Сменить пароль и продолжить'
+                    bg_color: 0.15, 0.39, 0.92, 1
+                    color: 1, 1, 1, 1
+                    on_release: app.forced_change()
+                FlatButton:
+                    text: 'Выйти'
+                    on_release: app.logout_from_change()
+
+<MainScreen>:
+    name: 'main'
+    BoxLayout:
+        orientation: 'vertical'
+        BoxLayout:
+            size_hint_y: None
+            height: dp(50)
+            padding: dp(10), dp(6)
+            spacing: dp(6)
+            canvas.before:
+                Color:
+                    rgba: 1, 1, 1, 1
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
+            Label:
+                text: 'DSC-VFS'
+                size_hint_x: None
+                width: dp(86)
+                bold: True
+                color: 0.11, 0.3, 0.85, 1
+                font_size: sp(18)
+            Label:
+                text: app.user_text
+                color: 0.4, 0.48, 0.6, 1
+                font_size: sp(12)
+                shorten: True
+            FlatButton:
+                text: 'Настройки'
+                size_hint: None, None
+                width: dp(82)
+                height: dp(38)
+                font_size: sp(12)
+                on_release: app.open_settings()
+            FlatButton:
+                text: 'Выйти'
+                size_hint: None, None
+                width: dp(62)
+                height: dp(38)
+                font_size: sp(12)
+                on_release: app.logout()
+        BoxLayout:
+            size_hint_y: None
+            height: dp(36) if app.progress_visible else 0
+            padding: dp(10), dp(2)
+            spacing: dp(6)
+            canvas.before:
+                Color:
+                    rgba: 0.94, 0.96, 1, 1
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
+            ProgressBar:
+                max: 100
+                value: app.progress_value
+                size_hint_y: None
+                height: dp(14)
+                pos_hint: {'center_y': 0.5}
+            Label:
+                text: app.progress_text
+                color: 0.2, 0.28, 0.4, 1
+                font_size: sp(12)
+                size_hint_x: None
+                width: dp(210)
+                shorten: True
+        BoxLayout:
+            size_hint_y: None
+            height: dp(28) if app.banner_text else 0
+            padding: dp(12), 0
+            Label:
+                text: app.banner_text
+                color: 0.07, 0.5, 0.36, 1
+                font_size: sp(12)
+                text_size: self.width, None
+                shorten: True
+        ScreenManager:
+            id: tabs
+            FilesPane:
+            FoldersPane:
+            AccountsPane:
+            StatusPane:
+        BoxLayout:
+            size_hint_y: None
+            height: dp(52)
+            padding: dp(6), dp(4)
+            spacing: dp(4)
+            canvas.before:
+                Color:
+                    rgba: 1, 1, 1, 1
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
+            FlatButton:
+                text: 'Файлы'
+                on_release: app.switch_tab(0)
+            FlatButton:
+                text: 'Папки'
+                on_release: app.switch_tab(1)
+            FlatButton:
+                text: 'Хранилища'
+                on_release: app.switch_tab(2)
+            FlatButton:
+                text: 'Статус'
+                on_release: app.switch_tab(3)
+
+<FilesPane>:
+    name: 'files'
+    BoxLayout:
+        orientation: 'vertical'
+        padding: dp(10)
+        spacing: dp(6)
+        BoxLayout:
+            size_hint_y: None
+            height: dp(42)
+            spacing: dp(6)
+            Label:
+                text: 'Папка:'
+                size_hint_x: None
+                width: dp(46)
+                color: 0.4, 0.48, 0.6, 1
+                font_size: sp(12)
+            LightSpinner:
+                id: folder_spinner
+                text: 'Все файлы'
+                values: ['Все файлы', 'Корень']
+                on_text: app.on_folder_filter_change(self.text)
+            LightSpinner:
+                id: rep_spinner
+                text: 'Низкий'
+                values: ['Низкий', 'Средний', 'Высокий']
+                size_hint_x: None
+                width: dp(98)
+        BoxLayout:
+            size_hint_y: None
+            height: dp(44)
+            spacing: dp(6)
+            FlatButton:
+                text: 'Загрузить файлы'
+                bg_color: 0.15, 0.39, 0.92, 1
+                color: 1, 1, 1, 1
+                on_release: app.choose_files()
+            FlatButton:
+                text: 'Загрузить папку'
+                on_release: app.choose_folder()
+            FlatButton:
+                text: 'Обновить'
+                size_hint_x: None
+                width: dp(84)
+                on_release: app.refresh_files()
+        ScrollView:
+            do_scroll_x: False
+            GridLayout:
+                id: files_list
+                cols: 1
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: dp(6)
+
+<FoldersPane>:
+    name: 'folders'
+    BoxLayout:
+        orientation: 'vertical'
+        padding: dp(10)
+        spacing: dp(6)
+        BoxLayout:
+            size_hint_y: None
+            height: dp(44)
+            spacing: dp(6)
+            InputBox:
+                id: new_folder_input
+                hint_text: 'Название новой папки'
+            LightSpinner:
+                id: parent_spinner
+                text: 'Корень'
+                values: ['Корень']
+                size_hint_x: None
+                width: dp(118)
+            FlatButton:
+                text: 'Создать'
+                bg_color: 0.15, 0.39, 0.92, 1
+                color: 1, 1, 1, 1
+                size_hint_x: None
+                width: dp(80)
+                on_release: app.create_folder()
+        ScrollView:
+            do_scroll_x: False
+            GridLayout:
+                id: folders_list
+                cols: 1
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: dp(6)
+
+<AccountsPane>:
+    name: 'accounts'
+    BoxLayout:
+        orientation: 'vertical'
+        padding: dp(10)
+        spacing: dp(6)
+        BoxLayout:
+            size_hint_y: None
+            height: dp(44)
+            spacing: dp(6)
+            FlatButton:
+                text: 'Добавить аккаунт'
+                bg_color: 0.15, 0.39, 0.92, 1
+                color: 1, 1, 1, 1
+                on_release: app.open_account_popup(None)
+            FlatButton:
+                text: 'Обновить'
+                size_hint_x: None
+                width: dp(92)
+                on_release: app.refresh_accounts()
+        ScrollView:
+            do_scroll_x: False
+            GridLayout:
+                id: accounts_list
+                cols: 1
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: dp(6)
+
+<StatusPane>:
+    name: 'status'
+    BoxLayout:
+        orientation: 'vertical'
+        padding: dp(10)
+        spacing: dp(6)
+        ScrollView:
+            do_scroll_x: False
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_y: None
+                height: self.minimum_height
+                padding: dp(4)
+                Label:
+                    id: status_label
+                    text: app.status_text
+                    size_hint_y: None
+                    height: self.texture_size[1]
+                    text_size: self.width, None
+                    halign: 'left'
+                    valign: 'top'
+                    color: 0.1, 0.15, 0.25, 1
+                    font_size: sp(13)
+        BoxLayout:
+            size_hint_y: None
+            height: dp(44)
+            spacing: dp(6)
+            FlatButton:
+                text: 'Обновить'
+                on_release: app.refresh_status()
+            FlatButton:
+                text: 'Настройки'
+                on_release: app.open_settings()
+
+<SettingsScreen>:
+    name: 'settings'
+    ScrollView:
+        do_scroll_x: False
+        BoxLayout:
+            orientation: 'vertical'
+            padding: dp(12)
+            spacing: dp(8)
+            size_hint_y: None
+            height: self.minimum_height
+            CardBox:
+                size_hint: None, None
+                width: min(dp(480), root.width - dp(24))
+                pos_hint: {'center_x': 0.5}
+                height: self.minimum_height
+                Label:
+                    text: 'Настройки'
+                    size_hint_y: None
+                    height: dp(30)
+                    font_size: sp(20)
+                    bold: True
+                    color: 0.06, 0.09, 0.2, 1
+                Label:
+                    text: 'Режим приложения'
+                    size_hint_y: None
+                    height: dp(18)
+                    font_size: sp(12)
+                    color: 0.4, 0.48, 0.6, 1
+                    halign: 'left'
+                    text_size: self.width, None
+                LightSpinner:
+                    id: env_spinner
+                    values: ['prod', 'dev']
+                    text: 'prod'
+                Label:
+                    text: 'prod — вход по коду из письма (нужен SMTP); dev — вход без 2FA. Код подтверждения e-mail без SMTP пишется в журнал.'
+                    size_hint_y: None
+                    height: dp(48)
+                    text_size: self.width, None
+                    color: 0.4, 0.48, 0.6, 1
+                    font_size: sp(12)
+                Label:
+                    text: 'SMTP-сервер'
+                    size_hint_y: None
+                    height: dp(18)
+                    font_size: sp(12)
+                    color: 0.4, 0.48, 0.6, 1
+                    halign: 'left'
+                    text_size: self.width, None
+                InputBox:
+                    id: smtp_host_input
+                    hint_text: 'smtp.example.com (пусто — в журнал)'
+                InputBox:
+                    id: smtp_port_input
+                    hint_text: 'SMTP-порт (587/465)'
+                    input_filter: 'int'
+                InputBox:
+                    id: smtp_user_input
+                    hint_text: 'SMTP-логин'
+                InputBox:
+                    id: smtp_password_input
+                    hint_text: 'SMTP-пароль'
+                    password: True
+                InputBox:
+                    id: smtp_from_input
+                    hint_text: 'Отправитель (From)'
+                Label:
+                    text: 'Размер части файла, КБ'
+                    size_hint_y: None
+                    height: dp(18)
+                    font_size: sp(12)
+                    color: 0.4, 0.48, 0.6, 1
+                    halign: 'left'
+                    text_size: self.width, None
+                InputBox:
+                    id: chunk_input
+                    hint_text: '200'
+                    input_filter: 'int'
+                Label:
+                    id: msg_label
+                    size_hint_y: None
+                    height: dp(36)
+                    text_size: self.width, None
+                    color: 0.71, 0.14, 0.1, 1
+                    font_size: sp(13)
+                FlatButton:
+                    text: 'Сохранить'
+                    bg_color: 0.15, 0.39, 0.92, 1
+                    color: 1, 1, 1, 1
+                    on_release: app.save_settings()
+                FlatButton:
+                    text: 'Назад'
+                    on_release: app.show_screen('main')
+                Label:
+                    id: info_label
+                    text: ''
+                    size_hint_y: None
+                    height: dp(48)
+                    text_size: self.width, None
+                    color: 0.5, 0.56, 0.66, 1
+                    font_size: sp(11)
