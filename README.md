@@ -140,8 +140,10 @@ QT_QPA_PLATFORM=offscreen .venv/bin/python -m dsc_vfs_gui.desktop --home /tmp/ds
 ```
 
 Аргументы: `--home`, `--sqlite`, `--db-mode postgres|sqlite`,
-`--smoke-test`. После `pip install -e .` доступны команды `dsc-vfs-gui`,
-`dsc-vfs-gui-desktop`, `dsc-vfs-gui-mobile`.
+`--smoke-test`. Пакет установлен в `.venv` в editable-режиме, поэтому
+доступны команды `.venv/bin/dsc-vfs-gui`, `.venv/bin/dsc-vfs-gui-desktop`,
+`.venv/bin/dsc-vfs-gui-mobile` (после переустановки окружения:
+`.venv/bin/pip install --no-deps -e .`).
 
 ### Mobile (Kivy)
 
@@ -180,8 +182,8 @@ QT_QPA_PLATFORM=offscreen .venv/bin/python scripts/smoke_desktop.py
 # прогон mobile-приложения (нужен графический дисплей/SDL2)
 KIVY_NO_ARGS=1 .venv/bin/python scripts/smoke_mobile.py
 
-# тесты самого ядра из его исходников (ядро не изменялось): 54 passed, 1 skipped
-cd ../DSC-VFS-Core && PYTHONPATH=src ../DSC-VFS-GUI/.venv/bin/python -m pytest -q
+# тесты ядра в .venv (после переустановки dsc-vfs-core из git+ssh): 54 passed, 1 skipped
+cd ../DSC-VFS-Core && ../DSC-VFS-GUI/.venv/bin/python -m pytest -q
 ```
 
 - `tests/test_service.py` — 18 тестов: регистрация/верификация, 2FA,
@@ -200,7 +202,7 @@ cd ../DSC-VFS-Core && PYTHONPATH=src ../DSC-VFS-GUI/.venv/bin/python -m pytest -
   (400×780 и 800×600): вход, вкладки, списки, попапы, настройки, статус.
   Для мобильного выбора файлов используется `FileChooserListView`; на
   Android 11+ работа с внешним хранилищем/SAF может потребовать доработки
-  и проверки на устройстве.
+  и проверки на устройстве (P2-доработка не выполнялась — нет устройства/эмулятора).
 - Мобильный клиент работает с локальной **SQLite**-БД (не PostgreSQL) и
   локальным in-process сервисом ключей, без изолированного key-ring-процесса.
 - В `prod` без SMTP вход по 2FA невозможен; коды подтверждения без SMTP
@@ -208,8 +210,9 @@ cd ../DSC-VFS-Core && PYTHONPATH=src ../DSC-VFS-GUI/.venv/bin/python -m pytest -
 - Пустые файлы ядром не поддерживаются (`store_stream` не создаёт частей) —
   GUI отклоняет их с понятной ошибкой.
 - Отмена длительной загрузки/скачивания не реализована (API
-  `StorageManager` не поддерживает отмену); закрытие окна при активной
-  операции запрашивает подтверждение.
+  `StorageManager` не поддерживает отмену; для полноценной отмены нужны
+  изменения ядра); закрытие окна при активной операции запрашивает
+  подтверждение.
 - Вне MVP: публичные ссылки, WebDAV/mTLS, админ-панель, смена типа
   драйвера у существующего аккаунта, поиск/пагинация, фоновая загрузка в
   мобильной ОС. В desktop реализованы не все runtime-настройки ядра (только
@@ -218,6 +221,8 @@ cd ../DSC-VFS-Core && PYTHONPATH=src ../DSC-VFS-GUI/.venv/bin/python -m pytest -
   `auth.delete_account` при наличии задач падает на `NOT NULL user_id`.
   GUI обходит это удалением задач загрузок перед удалением пользователя
   (`service.delete_account`); ядро не изменялось.
-- Установленный в `.venv` пакет `dsc-vfs-core` старше локального чекаута
-  `../DSC-VFS-Core`, поэтому тесты ядра без `PYTHONPATH=src` дают 2 падения;
-  GUI использует установленный пакет и все 21 тест GUI проходят.
+- `dsc-vfs-core` в `.venv` переустановлен из `git+ssh` (актуальный HEAD);
+  тесты ядра в этом окружении: 54 passed, 1 skipped; тесты GUI: 21 passed.
+- P2-доработки: консольные команды `dsc-vfs-gui*` установлены и проверены
+  (`--help`, offscreen `--smoke-test`); отмена загрузок, SAF на Android и
+  каскад `User.upload_tasks` в ядре остаются отложенными по причинам выше.
