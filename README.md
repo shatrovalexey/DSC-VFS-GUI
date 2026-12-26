@@ -6,6 +6,25 @@
 Веб-интерфейс не используется: оба приложения вызывают ядро напрямую
 (репозитории, `auth`, `StorageManager`, драйверы хранилищ).
 
+## Скачать готовые сборки
+
+Версия **0.1.0** (файлы также лежат в каталоге [`releases/v0.1.0/`](releases/v0.1.0)):
+
+| Платформа | Ссылка для скачивания | Размер |
+| --- | --- | ---: |
+| Windows x64 | [DSC-VFS-GUI-0.1.0-windows-x64.zip](https://github.com/shatrovalexey/DSC-VFS-GUI/raw/main/releases/v0.1.0/DSC-VFS-GUI-0.1.0-windows-x64.zip) | ~58 МБ |
+| Linux x86_64 | [DSC-VFS-GUI-0.1.0-linux-x86_64.tar.gz](https://github.com/shatrovalexey/DSC-VFS-GUI/raw/main/releases/v0.1.0/DSC-VFS-GUI-0.1.0-linux-x86_64.tar.gz) | ~94 МБ |
+| Android (arm64-v8a, x86_64) | [DSC-VFS-GUI-0.1.0-android-arm64-v8a-x86_64.apk](https://github.com/shatrovalexey/DSC-VFS-GUI/raw/main/releases/v0.1.0/DSC-VFS-GUI-0.1.0-android-arm64-v8a-x86_64.apk) | ~72 МБ |
+
+- **Windows:** распакуйте архив и запустите `DSC-VFS-GUI.exe` (Windows 10/11 x64).
+- **Linux:** распакуйте архив и запустите `DSC-VFS-GUI/DSC-VFS-GUI`; для запуска
+  нужны стандартные библиотеки графического окружения X11/Wayland.
+- **Android:** отладочный APK, установите на устройство или эмулятор
+  (разрешите установку из неизвестных источников); поддерживаются `arm64-v8a`
+  и `x86_64`.
+
+Контрольные суммы: [SHA256SUMS.txt](https://github.com/shatrovalexey/DSC-VFS-GUI/raw/main/releases/v0.1.0/SHA256SUMS.txt).
+
 ## Скриншоты
 
 Desktop (PySide6, offscreen-рендер):
@@ -200,15 +219,16 @@ DSC_VFS_MOBILE_WINDOW=1 python -m dsc_vfs_gui.mobile   # окно 400×780
 - системные зависимости buildozer/python-for-android (git, zip/unzip, cmake,
   autoconf, libtool, pkg-config, patch и т. п.).
 
-Укажите пути к Android SDK/NDK и JDK в переменных окружения (пример для
-Linux; замените пути на свои):
+Установите JDK 17+ и Android SDK/NDK. `adb`, `sdkmanager` и `avdmanager`
+ищутся в `PATH`; для `buildozer` пути к SDK/NDK задаются в `buildozer.spec`
+ключами `android.sdk_path` и `android.ndk_path` (раскомментируйте их и
+подставьте свои пути) либо `buildozer` сам скачает SDK/NDK в
+`~/.buildozer/android/platform`. Пример для Linux:
 
 ```bash
 export JAVA_HOME="$HOME/.jdks/temurin-21"
 export ANDROID_HOME="$HOME/Android/Sdk"
 export ANDROID_SDK_ROOT="$ANDROID_HOME"
-export ANDROIDSDK="$ANDROID_HOME"
-export ANDROIDNDK="$ANDROID_HOME/ndk/25.2.9519653"
 export PATH="$JAVA_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$HOME/.cargo/bin:$PATH"
 ```
 
@@ -340,3 +360,18 @@ cd ../DSC-VFS-Core && python -m pytest -q
   (`--help`, offscreen `--smoke-test`); SAF на Android реализован и проверен
   на эмуляторе. Отмена загрузок и каскад `User.upload_tasks` в ядре остаются
   отложенными по причинам выше.
+
+## Лицензия
+
+ПО «Децентрализованное невидимое хранилище» (все версии) распространяется
+по лицензии **Free for personal use / Commercial license required**:
+
+- бесплатно для личного, некоммерческого, образовательного и домашнего
+  использования;
+- коммерческое использование требует отдельного письменного лицензионного
+  договора с правообладателем;
+- правообладатель: Шатров Алексей Сергеевич, контакт:
+  [mail@ashatrov.ru](mailto:mail@ashatrov.ru).
+
+Полный текст лицензии: [LICENSE.pdf](https://github.com/shatrovalexey/DSC-VFS-Solvent-v2/blob/main/LICENSE.pdf)
+(копия в репозитории: [LICENSE.pdf](LICENSE.pdf)).
