@@ -1,4 +1,4 @@
-# DSC-VFS GUI
+# Децентрализованное невидимое хранилище
 
 GUI для децентрализованного хранилища DSC-VFS - desktop (PySide6) и mobile (Kivy).
 
