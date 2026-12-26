@@ -5,6 +5,8 @@ __pycache__/
 venv/
 dist/
 build/
+.buildozer/
+bin/
 .pytest_cache/
 .ruff_cache/
 *.log

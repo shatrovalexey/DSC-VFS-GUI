@@ -17,7 +17,7 @@ class DscVfsCoreRecipe(PythonRecipe):
     """Установка dsc-vfs-core из git в site-packages целевого Python."""
 
     version = "0.1.0"
-    url = "git+https://github.com/shatrovalexey/DSC-VFS-Core.git"
+    url = "git+ssh://git@github.com/shatrovalexey/DSC-VFS-Core.git"
     site_packages_name = "dsc_vfs_core"
     # Ядро — чистый Python (SQLAlchemy/pydantic/крипто); системные библиотеки
     # и psycopg на мобильном не нужны (используется SQLite).
