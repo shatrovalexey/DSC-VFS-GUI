@@ -852,6 +852,18 @@ class MobileApp(App):
                 on_error=self._operation_error,
             )
 
+        from kivy.utils import platform
+
+        if platform == "android":
+            from .saf import pick_files
+
+            pick_files(
+                _selected,
+                multiple=True,
+                on_error=lambda msg: self.notify(msg),
+            )
+            return
+
         FileChooserPopup(
             dirselect=False,
             multiselect=True,
@@ -879,6 +891,14 @@ class MobileApp(App):
                 on_done=self._after_upload,
                 on_error=self._operation_error,
             )
+
+        from kivy.utils import platform
+
+        if platform == "android":
+            from .saf import pick_folder
+
+            pick_folder(_selected, on_error=lambda msg: self.notify(msg))
+            return
 
         FileChooserPopup(
             dirselect=True,
