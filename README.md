@@ -122,106 +122,176 @@ Kivy mobile ─────┘   │  (единый фасад)
   кнопка «Показать журнал»). В `prod` без SMTP вход по 2FA невозможен —
   используйте `dev`-режим или настройте SMTP.
 
-## Запуск
+## Установка и запуск
 
-В `.venv` проекта уже установлены PySide6, Kivy, pytest, ruff и ядро
-`dsc-vfs-core` (из `git+ssh://git@github.com/shatrovalexey/DSC-VFS-Core.git`).
-Переустановка пакета: `.venv/bin/pip install -e ".[desktop,mobile,dev]"`
-(для ядра из git+ssh нужен доступ к репозиторию; локально можно
-`.venv/bin/pip install -e ../DSC-VFS-Core`).
+### Требования
+
+- Python **3.11+**, Git;
+- доступ к репозиторию ядра `DSC-VFS-Core`: в `pyproject.toml` зависимость
+  указана как `git+ssh://git@github.com/shatrovalexey/DSC-VFS-Core.git`;
+  нужен настроенный SSH-доступ к GitHub либо замена зависимости на доступный
+  URL/локальную копию ядра;
+- для desktop — графическое окружение с поддержкой Qt (PySide6);
+- для mobile на Linux — окружение с SDL2.
+
+### Установка из исходников
+
+```bash
+git clone https://github.com/shatrovalexey/DSC-VFS-GUI.git
+cd DSC-VFS-GUI
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+python -m pip install -U pip
+pip install -e ".[desktop,mobile,dev]"
+```
+
+Если репозиторий ядра уже скачан рядом, его можно установить локально:
+
+```bash
+pip install -e ../DSC-VFS-Core
+```
+
+При этом убедитесь, что строка зависимости `dsc-vfs-core` в `pyproject.toml`
+указывает на доступный вам источник, иначе pip попытается обратиться к
+git-репозиторию по SSH.
+
+После установки доступны команды `dsc-vfs-gui`, `dsc-vfs-gui-desktop`,
+`dsc-vfs-gui-mobile`, а также запуск через модули
+`python -m dsc_vfs_gui.desktop` и `python -m dsc_vfs_gui.mobile`.
 
 ### Desktop
 
 ```bash
-.venv/bin/python -m dsc_vfs_gui.desktop
+python -m dsc_vfs_gui.desktop
 # автономный профиль на SQLite:
-.venv/bin/python -m dsc_vfs_gui.desktop --home /tmp/dsc-profile --sqlite
+python -m dsc_vfs_gui.desktop --home /tmp/dsc-profile --sqlite
 # проверить запуск окна и выйти:
-QT_QPA_PLATFORM=offscreen .venv/bin/python -m dsc_vfs_gui.desktop --home /tmp/dsc-profile --sqlite --smoke-test
+QT_QPA_PLATFORM=offscreen python -m dsc_vfs_gui.desktop \
+  --home /tmp/dsc-profile --sqlite --smoke-test
 ```
 
 Аргументы: `--home`, `--sqlite`, `--db-mode postgres|sqlite`,
-`--smoke-test`. Пакет установлен в `.venv` в editable-режиме, поэтому
-доступны команды `.venv/bin/dsc-vfs-gui`, `.venv/bin/dsc-vfs-gui-desktop`,
-`.venv/bin/dsc-vfs-gui-mobile` (после переустановки окружения:
-`.venv/bin/pip install --no-deps -e .`).
+`--smoke-test`.
 
 ### Mobile (Kivy)
 
 На Linux-десктопе тот же код можно запустить для проверки вёрстки:
 
 ```bash
-.venv/bin/python -m dsc_vfs_gui.mobile
-DSC_VFS_MOBILE_WINDOW=1 .venv/bin/python -m dsc_vfs_gui.mobile   # окно 400×780
+python -m dsc_vfs_gui.mobile
+DSC_VFS_MOBILE_WINDOW=1 python -m dsc_vfs_gui.mobile   # окно 400×780
 ```
 
-### Сборка Android (проверено на эмуляторе Android 13 x86_64)
+### Сборка Android
 
 В репозитории есть `main.py` (точка входа buildozer), `buildozer.spec` и
 локальные p4a-рецепты в `p4a-recipes/` (`dsc_vfs_core`, `bcrypt`,
-`pydantic-core`, `pynacl`, `libsodium`, `sqlalchemy`). Для сборки нужны
-Android SDK/NDK 25c (`ndk;25.2.9519653`), JDK 17+ (проверено на OpenJDK 21),
-`buildozer 1.6.0`/`cython`, Rust (`rustup`) с целями
-`aarch64-linux-android` и `x86_64-linux-android`, а также SSH-доступ к
-приватному репозиторию ядра (`git@ssh.github.com:443`).
+`pydantic-core`, `pynacl`, `libsodium`, `sqlalchemy`).
 
-Локальные пути этой машины (не входят в git): SDK/NDK/AVD/Gradle и
-артефакты — `/mnt/disk4/dsc-android/`, переменные окружения —
-`source /home/tishaishii/android-env.sh`, venv —
-`source /home/tishaishii/android-venv/bin/activate`.
+Для сборки нужны:
 
-Из-за особенностей p4a 2026.05.09 на чистом клоне перед сборкой примените
-`p4a-patches/0001-p4a-local-fixes.patch` к `python-for-android`
-(копирование `libpython3.so` в libs и пересоздание venv для каждого ABI).
-Затем:
+- Linux/macOS (сборка проверялась на Linux);
+- JDK 17+ (проверено на OpenJDK 21);
+- Android SDK: platform `android-33`, build-tools `33.0.2`, platform-tools,
+  emulator и NDK 25c (`ndk;25.2.9519653`);
+- Python-окружение для сборки с `buildozer==1.6.0` и `cython==0.29.37`;
+- Rust (`rustup`) с целями `aarch64-linux-android` и `x86_64-linux-android`;
+- SSH-доступ к репозиторию ядра `DSC-VFS-Core`;
+- системные зависимости buildozer/python-for-android (git, zip/unzip, cmake,
+  autoconf, libtool, pkg-config, patch и т. п.).
+
+Укажите пути к Android SDK/NDK и JDK в переменных окружения (пример для
+Linux; замените пути на свои):
 
 ```bash
-source /home/tishaishii/android-env.sh
-source /home/tishaishii/android-venv/bin/activate
+export JAVA_HOME="$HOME/.jdks/temurin-21"
+export ANDROID_HOME="$HOME/Android/Sdk"
+export ANDROID_SDK_ROOT="$ANDROID_HOME"
+export ANDROIDSDK="$ANDROID_HOME"
+export ANDROIDNDK="$ANDROID_HOME/ndk/25.2.9519653"
+export PATH="$JAVA_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$HOME/.cargo/bin:$PATH"
+```
+
+Подготовьте Rust-цели и отдельное окружение buildozer:
+
+```bash
+rustup target add aarch64-linux-android x86_64-linux-android
+python3 -m venv .venv-build
+source .venv-build/bin/activate
+pip install "buildozer==1.6.0" "cython==0.29.37"
+```
+
+Из-за особенностей python-for-android 2026.05.09 перед сборкой нужно
+применить патч `p4a-patches/0001-p4a-local-fixes.patch` к checkout-у
+`python-for-android` (копирование `libpython3.so` в libs и пересоздание
+venv для каждого ABI). Первый запуск buildozer создаёт этот checkout в
+`.buildozer/android/platform/python-for-android`:
+
+```bash
+buildozer android debug
+cd .buildozer/android/platform/python-for-android
+git apply ../../../../p4a-patches/0001-p4a-local-fixes.patch
+cd -
 buildozer android debug
 ```
 
-Результат: `bin/dscvfsgui-0.1.0-arm64-v8a_x86_64-debug.apk`.
-Для эмулятора Android 33 (`x86_64`):
+Результат сборки:
+
+```
+bin/dscvfsgui-0.1.0-arm64-v8a_x86_64-debug.apk
+```
+
+Установка на устройство или эмулятор:
 
 ```bash
-source /home/tishaishii/android-env.sh
+adb install -r bin/dscvfsgui-0.1.0-arm64-v8a_x86_64-debug.apk
+adb shell am start -n org.dscvfs.dscvfsgui/org.kivy.android.PythonActivity
+```
+
+Для эмулятора Android 13 (`x86_64`) можно создать AVD и запустить его так:
+
+```bash
+sdkmanager "system-images;android-33;default;x86_64"
 echo no | avdmanager create avd --force -n dsc33 \
   -k "system-images;android-33;default;x86_64" -d pixel_5
 emulator -avd dsc33 -no-window -gpu swiftshader_indirect \
   -memory 1536 -cores 2 -no-audio -no-boot-anim &
-adb -s emulator-5554 wait-for-device
-adb -s emulator-5554 install -r bin/dscvfsgui-0.1.0-arm64-v8a_x86_64-debug.apk
-adb -s emulator-5554 shell am start -n \
-  org.dscvfs.dscvfsgui/org.kivy.android.PythonActivity
+adb wait-for-device
 ```
 
-Проверено на эмуляторе Android 13 (`x86_64`):
-- APK устанавливается и запускается; пройдены регистрация, подтверждение
-  e-mail кодом из журнала приложения и вход;
-- WebDAV-аккаунт `10.0.2.2:8080` создан; файл `test-upload.bin`
-  (120 000 байт) загружен и скачан с совпадением SHA-256;
-- SAF-выбор проверен через системный диалог: выбран файл
-  `Download/test-upload.bin` и папка `Download/saf-dir` с `dir-file.txt`,
-  оба файла загружены.
+Если подключено несколько устройств, добавляйте к командам `adb` флаг
+`-s <serial>`.
+
+Проверено на эмуляторе Android 13 (`x86_64`): APK устанавливается и
+запускается; пройдены регистрация, подтверждение e-mail и вход;
+проверены WebDAV-загрузка/скачивание файла с совпадением SHA-256 и
+SAF-выбор файла и папки через системный диалог. На реальных
+ARM-устройствах сборка пока не проверялась.
 
 ## Тесты и проверки
 
-```bash
-# все тесты GUI (сервис + desktop UI + mobile smoke): 21 passed
-.venv/bin/python -m pytest -q
+Активируйте окружение проекта (`source .venv/bin/activate`, в Windows —
+`.venv\Scripts\activate`), затем:
 
-# линтер: All checks passed!
-.venv/bin/ruff check src tests scripts
+```bash
+# все тесты GUI (сервис + desktop UI + mobile smoke)
+python -m pytest -q
+
+# линтер
+ruff check src tests scripts
 
 # полный прогон desktop-страниц и скриншоты
-QT_QPA_PLATFORM=offscreen .venv/bin/python scripts/smoke_desktop.py
+QT_QPA_PLATFORM=offscreen python scripts/smoke_desktop.py
 
 # прогон mobile-приложения (нужен графический дисплей/SDL2)
-KIVY_NO_ARGS=1 .venv/bin/python scripts/smoke_mobile.py
+KIVY_NO_ARGS=1 python scripts/smoke_mobile.py
+```
 
-# тесты ядра в .venv (после переустановки dsc-vfs-core из git+ssh): 54 passed, 1 skipped
-cd ../DSC-VFS-Core && ../DSC-VFS-GUI/.venv/bin/python -m pytest -q
+Тесты ядра запускаются в отдельном репозитории `DSC-VFS-Core` (если он
+расположен рядом с этим проектом):
+
+```bash
+cd ../DSC-VFS-Core && python -m pytest -q
 ```
 
 - `tests/test_service.py` — 18 тестов: регистрация/верификация, 2FA,
@@ -240,12 +310,12 @@ cd ../DSC-VFS-Core && ../DSC-VFS-GUI/.venv/bin/python -m pytest -q
   загрузка/скачивание файла, а также SAF-выбор файлов и папок. На реальном
   ARM-устройстве APK не проверялся. Автоматизированный ввод в диалог
   аккаунта через `adb` в Kivy `Popup` на эмуляторе не сработал (диалог и
-  поля открываются, но текст не вводится); WebDAV-сценарий и создание
-  аккаунта проверены запуском Python-сценария внутри процесса приложения.
-  Работа Kivy-приложения на Linux-десктопе (400×780 и 800×600) проверена:
-  вход, вкладки, списки, попапы, настройки, статус; на Android 11+ выбор
-  файлов/папок идёт через SAF (`ACTION_OPEN_DOCUMENT` /
-  `ACTION_OPEN_DOCUMENT_TREE`), на десктопе — через `FileChooserListView`.
+  поля открываются, но текст не вводится); это ограничение автоматизации
+  эмулятора, а не логики приложения. Работа Kivy-приложения на
+  Linux-десктопе (400×780 и 800×600) проверена: вход, вкладки, списки,
+  попапы, настройки, статус; на Android 11+ выбор файлов/папок идёт через
+  SAF (`ACTION_OPEN_DOCUMENT` / `ACTION_OPEN_DOCUMENT_TREE`), на десктопе —
+  через `FileChooserListView`.
 - Мобильный клиент работает с локальной **SQLite**-БД (не PostgreSQL) и
   локальным in-process сервисом ключей, без изолированного key-ring-процесса.
 - В `prod` без SMTP вход по 2FA невозможен; коды подтверждения без SMTP
@@ -264,8 +334,8 @@ cd ../DSC-VFS-Core && ../DSC-VFS-GUI/.venv/bin/python -m pytest -q
   `auth.delete_account` при наличии задач падает на `NOT NULL user_id`.
   GUI обходит это удалением задач загрузок перед удалением пользователя
   (`service.delete_account`); ядро не изменялось.
-- `dsc-vfs-core` в `.venv` переустановлен из `git+ssh` (актуальный HEAD);
-  тесты ядра в этом окружении: 54 passed, 1 skipped; тесты GUI: 21 passed.
+- Для установки из исходников и сборки Android-APK необходим доступ к
+  репозиторию ядра `DSC-VFS-Core` (см. раздел «Установка и запуск»).
 - P2-доработки: консольные команды `dsc-vfs-gui*` установлены и проверены
   (`--help`, offscreen `--smoke-test`); SAF на Android реализован и проверен
   на эмуляторе. Отмена загрузок и каскад `User.upload_tasks` в ядре остаются

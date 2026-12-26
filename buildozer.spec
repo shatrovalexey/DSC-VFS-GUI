@@ -29,10 +29,10 @@ android.ndk = 25b
 android.ndk_api = 24
 android.archs = arm64-v8a, x86_64
 android.accept_sdk_license = True
-# Пути к Android SDK/NDK на этой машине (большой NTFS-раздел /mnt/disk4).
-# buildozer берёт SDK/NDK из этих ключей, а не из ANDROID_HOME.
-android.sdk_path = /mnt/disk4/dsc-android/android-sdk
-android.ndk_path = /mnt/disk4/dsc-android/android-sdk/ndk/25.2.9519653
+# Пути к Android SDK/NDK можно задать переменными окружения ANDROIDSDK и
+# ANDROIDNDK, а при необходимости раскомментировать ключи ниже.
+# android.sdk_path = /path/to/android-sdk
+# android.ndk_path = /path/to/android-sdk/ndk/25.2.9519653
 
 # Манифест/иконки можно добавить позже; сейчас используются дефолтные p4a.
 
