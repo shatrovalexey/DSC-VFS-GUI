@@ -10,12 +10,12 @@ GUI для децентрализованного хранилища DSC-VFS - d
 | --- | --- | ---: |
 | Windows x64 | [DSC-VFS-GUI-0.1.0-windows-x64.zip](https://github.com/shatrovalexey/DSC-VFS-GUI/raw/main/releases/v0.1.0/DSC-VFS-GUI-0.1.0-windows-x64.zip) | ~58 МБ |
 | Linux x86_64 | [DSC-VFS-GUI-0.1.0-linux-x86_64.tar.gz](https://github.com/shatrovalexey/DSC-VFS-GUI/raw/main/releases/v0.1.0/DSC-VFS-GUI-0.1.0-linux-x86_64.tar.gz) | ~94 МБ |
-| Android (arm64-v8a, x86_64) | [DSC-VFS-GUI-0.1.0-android-arm64-v8a-x86_64.apk](https://github.com/shatrovalexey/DSC-VFS-GUI/raw/main/releases/v0.1.0/DSC-VFS-GUI-0.1.0-android-arm64-v8a-x86_64.apk) | ~72 МБ |
+| Android (arm64-v8a, x86_64) | [DSC-VFS-GUI-0.1.0-android-release-arm64-v8a-x86_64.apk](https://github.com/shatrovalexey/DSC-VFS-GUI/raw/main/releases/v0.1.0/DSC-VFS-GUI-0.1.0-android-release-arm64-v8a-x86_64.apk) | ~70 МБ |
 
 - **Windows:** распакуйте архив и запустите `DSC-VFS-GUI.exe` (Windows 10/11 x64).
 - **Linux:** распакуйте архив и запустите `DSC-VFS-GUI/DSC-VFS-GUI`; для запуска
   нужны стандартные библиотеки графического окружения X11/Wayland.
-- **Android:** отладочный APK, установите на устройство или эмулятор
+- **Android:** подписанный release APK, установите на устройство или эмулятор
   (разрешите установку из неизвестных источников); поддерживаются `arm64-v8a`
   и `x86_64`.
 

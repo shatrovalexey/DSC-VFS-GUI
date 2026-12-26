@@ -7,7 +7,7 @@ package.domain = org.dscvfs
 # Исходники проекта (корень репозитория; main.py — точка входа buildozer).
 source.dir = .
 source.include_exts = py,kv,png,jpg,jpeg,json,md,txt
-source.exclude_dirs = tests,docs,scripts,.venv,venv,.git,__pycache__,build,dist,.pytest_cache,.ruff_cache
+source.exclude_dirs = tests,docs,scripts,.venv,venv,.git,__pycache__,build,dist,.pytest_cache,.ruff_cache,releases,.buildozer,bin
 
 version = 0.1.0
 
@@ -29,6 +29,7 @@ android.ndk = 25b
 android.ndk_api = 24
 android.archs = arm64-v8a, x86_64
 android.accept_sdk_license = True
+android.release_artifact = apk
 # Пути к Android SDK/NDK можно задать переменными окружения ANDROIDSDK и
 # ANDROIDNDK, а при необходимости раскомментировать ключи ниже.
 # android.sdk_path = /path/to/android-sdk
