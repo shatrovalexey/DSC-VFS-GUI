@@ -82,8 +82,8 @@ Kivy mobile ─────┘   │  (единый фасад)
   desktop (offscreen), smoke-тест mobile.
 - `scripts/smoke_desktop.py`, `scripts/smoke_mobile.py` — демо-прогон и
   скриншоты.
-- `main.py`, `buildozer.spec`, `p4a-recipes/dsc_vfs_core/` — заготовка для
-  сборки Android-APK.
+- `main.py`, `buildozer.spec`, `p4a-recipes/`, `p4a-patches/` — сборка
+  Android-APK (рецепты зависимостей и патчи python-for-android).
 
 ## Безопасность и секреты
 
@@ -154,18 +154,49 @@ QT_QPA_PLATFORM=offscreen .venv/bin/python -m dsc_vfs_gui.desktop --home /tmp/ds
 DSC_VFS_MOBILE_WINDOW=1 .venv/bin/python -m dsc_vfs_gui.mobile   # окно 400×780
 ```
 
-### Сборка Android (подготовлено, не проверено)
+### Сборка Android (проверено на эмуляторе Android 13 x86_64)
 
 В репозитории есть `main.py` (точка входа buildozer), `buildozer.spec` и
-`p4a-recipes/dsc_vfs_core/__init__.py`. Сборка APK в среде разработки **не
-выполнялась**: нет JDK, Android SDK/NDK, `buildozer`/`adb`/эмулятора.
-Кроме того, репозиторий ядра приватный — на машине сборки нужен доступ
-(git-credentials/deploy-key) для p4a-рецепта. При наличии Android SDK:
+локальные p4a-рецепты в `p4a-recipes/` (`dsc_vfs_core`, `bcrypt`,
+`pydantic-core`, `pynacl`, `libsodium`, `sqlalchemy`). Для сборки нужны
+Android SDK/NDK 25c (`ndk;25.2.9519653`), JDK 17+ (проверено на OpenJDK 21),
+`buildozer 1.6.0`/`cython`, Rust (`rustup`) с целями
+`aarch64-linux-android` и `x86_64-linux-android`, а также SSH-доступ к
+приватному репозиторию ядра (`git@ssh.github.com:443`).
+
+Локальные пути этой машины (не входят в git): SDK/NDK/AVD/Gradle и
+артефакты — `/mnt/disk4/dsc-android/`, переменные окружения —
+`source /home/tishaishii/android-env.sh`, venv —
+`source /home/tishaishii/android-venv/bin/activate`.
+
+Из-за особенностей p4a 2026.05.09 на чистом клоне перед сборкой примените
+`p4a-patches/0001-p4a-local-fixes.patch` к `python-for-android`
+(копирование `libpython3.so` в libs и пересоздание venv для каждого ABI).
+Затем:
 
 ```bash
-pip install buildozer cython
+source /home/tishaishii/android-env.sh
+source /home/tishaishii/android-venv/bin/activate
 buildozer android debug
 ```
+
+Результат: `bin/dscvfsgui-0.1.0-arm64-v8a_x86_64-debug.apk`.
+Для эмулятора Android 33 (`x86_64`):
+
+```bash
+source /home/tishaishii/android-env.sh
+echo no | avdmanager create avd --force -n dsc33 \
+  -k "system-images;android-33;default;x86_64" -d pixel_5
+emulator -avd dsc33 -no-window -gpu swiftshader_indirect \
+  -memory 1536 -cores 2 -no-audio -no-boot-anim &
+adb -s emulator-5554 wait-for-device
+adb -s emulator-5554 install -r bin/dscvfsgui-0.1.0-arm64-v8a_x86_64-debug.apk
+adb -s emulator-5554 shell am start -n \
+  org.dscvfs.dscvfsgui/org.kivy.android.PythonActivity
+```
+
+Проверено: APK устанавливается и запускается на эмуляторе Android 13
+(x86_64), открывается экран входа и переход на экран регистрации.
 
 ## Тесты и проверки
 
@@ -197,12 +228,14 @@ cd ../DSC-VFS-Core && ../DSC-VFS-GUI/.venv/bin/python -m pytest -q
 
 ## Ограничения и что осталось
 
-- **Android-APK не собирался и не проверялся на устройстве/эмуляторе**
-  (причины выше). Проверена работа Kivy-приложения на Linux-десктопе
-  (400×780 и 800×600): вход, вкладки, списки, попапы, настройки, статус.
-  Для мобильного выбора файлов используется `FileChooserListView`; на
-  Android 11+ работа с внешним хранилищем/SAF может потребовать доработки
-  и проверки на устройстве (P2-доработка не выполнялась — нет устройства/эмулятора).
+- **Android-APK собран и проверен запуск на эмуляторе Android 13 (x86_64)**:
+  приложение устанавливается, открывается экран входа и переход на экран
+  регистрации. Полный сквозной сценарий на Android (подтверждение e-mail,
+  добавление хранилища, загрузка/скачивание) и работа с SAF/внешним
+  хранилищем на Android 11+ ещё не проверялись. Работа Kivy-приложения на
+  Linux-десктопе (400×780 и 800×600) проверена: вход, вкладки, списки,
+  попапы, настройки, статус; для выбора файлов используется
+  `FileChooserListView` (на Android 11+ может потребоваться доработка под SAF).
 - Мобильный клиент работает с локальной **SQLite**-БД (не PostgreSQL) и
   локальным in-process сервисом ключей, без изолированного key-ring-процесса.
 - В `prod` без SMTP вход по 2FA невозможен; коды подтверждения без SMTP

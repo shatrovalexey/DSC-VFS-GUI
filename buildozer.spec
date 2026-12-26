@@ -13,7 +13,7 @@ version = 0.1.0
 
 # Зависимости Python. dsc_vfs_core собирается локальным p4a-рецептом из
 # приватного репозитория ядра (нужен доступ к нему на машине сборки).
-requirements = python3,kivy==2.3.2,sqlalchemy>=2.0,pydantic>=2.6,pycryptodome>=3.20,argon2-cffi>=23.1,paramiko>=3.4,smbprotocol>=1.13,cryptography>=42.0,certifi,dsc_vfs_core
+requirements = python3,kivy==2.3.2,sqlalchemy==2.0.59,pydantic==2.14.4,pydantic-core==2.50.5,bcrypt==5.1.0,pynacl==1.6.2,pycryptodome>=3.20,argon2-cffi>=23.1,paramiko>=3.4,smbprotocol>=1.13,cryptography>=42.0,certifi,dsc_vfs_core
 p4a.local_recipes = ./p4a-recipes
 
 orientation = portrait
@@ -35,7 +35,6 @@ android.sdk_path = /mnt/disk4/dsc-android/android-sdk
 android.ndk_path = /mnt/disk4/dsc-android/android-sdk/ndk/25.2.9519653
 
 # Манифест/иконки можно добавить позже; сейчас используются дефолтные p4a.
-android.add_src =
 
 [buildozer]
 log_level = 2

@@ -1,0 +1,31 @@
+diff --git a/pythonforandroid/build.py b/pythonforandroid/build.py
+index d88fdb1f..4e8feb7d 100644
+--- a/pythonforandroid/build.py
++++ b/pythonforandroid/build.py
+@@ -868,6 +868,9 @@ def run_pymodules_install(ctx, arch, modules, project_dir=None,
+     # Use our hostpython to create the virtualenv
+     host_python = sh.Command(ctx.hostpython)
+     with current_directory(join(ctx.build_dir)):
++        # Recreate the shared venv for each arch: calling `python -m venv`
++        # over an existing venv with an already-upgraded pip corrupts pip.
++        shutil.rmtree(join(ctx.build_dir, "venv"), ignore_errors=True)
+         shprint(host_python, '-m', 'venv', 'venv')
+ 
+         # Prepare base environment and upgrade pip:
+diff --git a/pythonforandroid/recipes/python3/__init__.py b/pythonforandroid/recipes/python3/__init__.py
+index f3d52ef4..d2f03abe 100644
+--- a/pythonforandroid/recipes/python3/__init__.py
++++ b/pythonforandroid/recipes/python3/__init__.py
+@@ -473,6 +473,12 @@ class Python3Recipe(TargetPythonRecipe):
+             join(python_build_dir, python_lib_name + '.so'),
+             join(self.ctx.bootstrap.dist_dir, 'libs', arch.arch)
+         )
++        # Rust/PyO3 extensions may link against the unversioned libpython3.so.
++        shprint(
++            sh.cp,
++            join(python_build_dir, 'libpython3.so'),
++            join(self.ctx.bootstrap.dist_dir, 'libs', arch.arch)
++        )
+ 
+         info('Renaming .so files to reflect cross-compile')
+         self.reduce_object_file_names(join(dirn, 'site-packages'))
