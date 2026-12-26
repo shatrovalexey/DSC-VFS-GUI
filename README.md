@@ -1,10 +1,6 @@
 # DSC-VFS GUI
 
-Нативное GUI для децентрализованного хранилища DSC-VFS поверх ядра
-[`dsc-vfs-core`](https://github.com/shatrovalexey/DSC-VFS-Core): два клиента
-на общем сервисном слое — **desktop (PySide6)** и **mobile (Kivy)**.
-Веб-интерфейс не используется: оба приложения вызывают ядро напрямую
-(репозитории, `auth`, `StorageManager`, драйверы хранилищ).
+GUI для децентрализованного хранилища DSC-VFS - desktop (PySide6) и mobile (Kivy).
 
 ## Скачать готовые сборки
 
