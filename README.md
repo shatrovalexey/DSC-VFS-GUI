@@ -2,6 +2,8 @@
 
 GUI для децентрализованного хранилища DSC-VFS - desktop (PySide6) и mobile (Kivy).
 
+Документация: [docs/README.md](docs/README.md).
+
 ## Основное назначение
 
 Файл делится на части; каждая часть шифруется своим ключом и размещается на произвольном аккаунте; при скачивании части качаются параллельно и собираются по порядку.
@@ -212,7 +214,9 @@ DSC_VFS_MOBILE_WINDOW=1 python -m dsc_vfs_gui.mobile   # окно 400×780
 - Linux/macOS (сборка проверялась на Linux);
 - JDK 17+ (проверено на OpenJDK 21);
 - Android SDK: platform `android-33`, build-tools `33.0.2`, platform-tools,
-  emulator и NDK 25c (`ndk;25.2.9519653`);
+  emulator и NDK 25c (`ndk;25.2.9519653`); в `buildozer.spec` указан
+  `android.ndk = 25b` — при использовании NDK 25c задайте путь в
+  `android.ndk_path` или измените значение на `25c`;
 - Python-окружение для сборки с `buildozer==1.6.0` и `cython==0.29.37`;
 - Rust (`rustup`) с целями `aarch64-linux-android` и `x86_64-linux-android`;
 - SSH-доступ к репозиторию ядра `DSC-VFS-Core`;
@@ -248,23 +252,41 @@ venv для каждого ABI). Первый запуск buildozer созда�
 `.buildozer/android/platform/python-for-android`:
 
 ```bash
-buildozer android debug
+buildozer android debug   # первый запуск создаст checkout python-for-android
 cd .buildozer/android/platform/python-for-android
 git apply ../../../../p4a-patches/0001-p4a-local-fixes.patch
 cd -
-buildozer android debug
+```
+
+Для подписанного release APK задайте параметры release-keystore и выполните
+сборку (в `buildozer.spec` уже указано `android.release_artifact = apk`):
+
+```bash
+export P4A_RELEASE_KEYSTORE=/path/to/release.keystore
+export P4A_RELEASE_KEYALIAS=release
+export P4A_RELEASE_KEYSTORE_PASSWD=...
+export P4A_RELEASE_KEYALIAS_PASSWD=...
+buildozer android release
 ```
 
 Результат сборки:
 
 ```
-bin/dscvfsgui-0.1.0-arm64-v8a_x86_64-debug.apk
+bin/dscvfsgui-0.1.0-arm64-v8a_x86_64-release.apk
 ```
+
+Отладочная сборка: `buildozer android debug` →
+`bin/dscvfsgui-0.1.0-arm64-v8a_x86_64-debug.apk`.
+
+Если release-сборка зависает на задаче Gradle `lintVitalAnalyzeRelease`,
+отключите lint в сгенерированном `build.gradle` dist-а
+(`android { lint { checkReleaseBuilds false; abortOnError false } }`) и
+повторите сборку.
 
 Установка на устройство или эмулятор:
 
 ```bash
-adb install -r bin/dscvfsgui-0.1.0-arm64-v8a_x86_64-debug.apk
+adb install -r bin/dscvfsgui-0.1.0-arm64-v8a_x86_64-release.apk
 adb shell am start -n org.dscvfs.dscvfsgui/org.kivy.android.PythonActivity
 ```
 
@@ -282,11 +304,12 @@ adb wait-for-device
 Если подключено несколько устройств, добавляйте к командам `adb` флаг
 `-s <serial>`.
 
-Проверено на эмуляторе Android 13 (`x86_64`): APK устанавливается и
-запускается; пройдены регистрация, подтверждение e-mail и вход;
-проверены WebDAV-загрузка/скачивание файла с совпадением SHA-256 и
-SAF-выбор файла и папки через системный диалог. На реальных
-ARM-устройствах сборка пока не проверялась.
+На эмуляторе Android 13 (`x86_64`) проверена работа приложения (debug-сборка,
+совпадающая по коду с release): установка и запуск, регистрация,
+подтверждение e-mail, вход, WebDAV-загрузка/скачивание файла с совпадением
+SHA-256, SAF-выбор файла и папки. Release APK подписан и проверен
+`apksigner` и `zipalign`. На реальных ARM-устройствах сборка пока не
+проверялась.
 
 ## Тесты и проверки
 
@@ -336,6 +359,8 @@ cd ../DSC-VFS-Core && python -m pytest -q
   попапы, настройки, статус; на Android 11+ выбор файлов/папок идёт через
   SAF (`ACTION_OPEN_DOCUMENT` / `ACTION_OPEN_DOCUMENT_TREE`), на десктопе —
   через `FileChooserListView`.
+- **Linux-сборка** проверена offscreen smoke-тестом; **Windows-сборка**
+  собрана через PyInstaller, её запуск на реальной Windows не проверялся.
 - Мобильный клиент работает с локальной **SQLite**-БД (не PostgreSQL) и
   локальным in-process сервисом ключей, без изолированного key-ring-процесса.
 - В `prod` без SMTP вход по 2FA невозможен; коды подтверждения без SMTP
